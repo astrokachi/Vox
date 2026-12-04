@@ -20,12 +20,15 @@ const OAUTH_TTL = 600;
 
 const COOKIE_NAME = 'refresh_token';
 
+// Follows APP_URL's prefix: "/api/auth" behind the Vercel proxy in prod, "/auth" when dev hits the server directly.
+const COOKIE_PATH = `${new URL(process.env.APP_URL!).pathname.replace(/\/$/, "")}/auth`;
+
 const COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: 'lax',
   maxAge: REFRESH_TOKEN_TTL * 1000,
-  path: '/api/auth',
+  path: COOKIE_PATH,
 }
 
 export async function redirectToTwitterAuth(_req: Request, res: Response) {
@@ -86,7 +89,7 @@ export async function logout(req: Request, res: Response) {
   const rawToken = req.cookies?.[COOKIE_NAME]
   await logoutUser(rawToken);
 
-  res.clearCookie(COOKIE_NAME);
+  res.clearCookie(COOKIE_NAME, { path: COOKIE_PATH });
 
   return sendResponse(res, 200, "Logged out successfully", null);
 }
